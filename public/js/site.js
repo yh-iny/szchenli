@@ -32,8 +32,24 @@ function showGeoPrompt(country,lang){const box=document.getElementById('geoBanne
  use.onclick=()=>{setLanguage(lang,true);box.classList.remove('show')};keep.onclick=()=>{localStorage.setItem('clw_language_manual','1');box.classList.remove('show')};box.classList.add('show');
 }
 async function detectCountry(){if(localStorage.getItem('clw_language_manual')==='1'||localStorage.getItem('clw_language'))return;
- try{const r=await fetch('/api/geo',{headers:{'Accept':'application/json'}});if(!r.ok)return;const d=await r.json();const country=(d.countryCode||'').toUpperCase();const recommended=countryLang[country]||'en';if(country){if(recommended!==currentLang)showGeoPrompt(country,recommended);else setLanguage(recommended,false);}}
+ try{const r=await fetch('api/geo',{headers:{'Accept':'application/json'}});if(!r.ok)return;const d=await r.json();const country=(d.countryCode||'').toUpperCase();const recommended=countryLang[country]||'en';if(country){if(recommended!==currentLang)showGeoPrompt(country,recommended);else setLanguage(recommended,false);}}
  catch(e){/* A failed country lookup must never block the website. */}
+}
+function inquiryMailto(payload){
+ const subject='Website inquiry - '+(payload.vehicle||payload.product||'General');
+ const body=Object.entries(payload).filter(function(x){return x[1]&&x[0]!=='consent';}).map(function(x){return x[0]+': '+x[1];}).join('\n');
+ return 'mailto:315041480@qq.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+function showInquiryFallback(form,status,payload,message){
+ status.textContent='';
+ const link=document.createElement('a');
+ link.href=inquiryMailto(payload);
+ link.textContent=message;
+ link.target='_blank';
+ link.rel='noopener';
+ status.appendChild(link);
+ status.classList.add('ok');
+ form.reset();
 }
 function setupInquiry(){
  const forms=[...document.querySelectorAll('form[id="inquiryForm"],form[id="modalInquiryForm"]')];if(!forms.length)return;
@@ -48,9 +64,9 @@ function setupInquiry(){
   }
   const status=form.querySelector('.form-status');form.addEventListener('submit',async ev=>{ev.preventDefault();const D=dict[currentLang]||dict.en;const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent=D.form_sending||'Sending…';status.textContent='';status.className='form-status';
    const fd=new FormData(form);const payload=Object.fromEntries(fd.entries());payload.consent=fd.get('consent')==='on';
-   try{const response=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'submit_failed');
+   try{const response=await fetch('api/inquiries',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'submit_failed');
     status.textContent=result.emailSent?(D.form_success||'Inquiry received.'):(D.form_saved||'Inquiry saved; email notification pending.');status.classList.add('ok');form.reset();
-   }catch(error){status.textContent=D.form_error||'Unable to submit inquiry. Please contact us directly.';status.classList.add('err');}
+   }catch(error){if(location.hostname.endsWith('github.io')){showInquiryFallback(form,status,payload,currentLang==='zh'?'请改由邮箱发送询价 →':'Email us directly →');}else{status.textContent=D.form_error||'Unable to submit inquiry. Please contact us directly.';status.classList.add('err');}}
    finally{button.disabled=false;button.textContent=D.form_submit||'Submit Inquiry';}
   });
  });

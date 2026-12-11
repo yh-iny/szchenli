@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<!-- CLW_BASE_PATH_BOOTSTRAP -->
+<script>(function(){var b=document.createElement('base');b.href=location.hostname.endsWith('github.io')?'/szchenli/':'/';document.head.appendChild(b);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CLW GROUP 产品资料管理后台</title>
-<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><img src="/assets/clw-logo.png" alt="CLW"><span>CLW GROUP <small>PRODUCT CMS</small></span></a><div class="top-actions"><a href="/" target="_blank">打开网站 ↗</a><button id="logoutBtn" class="quiet hidden">退出登录</button></div></header>
+<header class="topbar"><a class="brand" href="./"><img src="assets/clw-logo.png" alt="CLW"><span>CLW GROUP <small>PRODUCT CMS</small></span></a><div class="top-actions"><a href="./" target="_blank">打开网站 ↗</a><button id="logoutBtn" class="quiet hidden">退出登录</button></div></header>
 <main class="shell">
 <section id="loginPanel" class="login-card"><div class="kicker">CLW GROUP · CONTENT MANAGEMENT</div><h1>产品资料管理后台</h1><p>登录后可维护产品分类、车型图片、四国语言介绍和技术参数。</p><form id="loginForm"><label>管理员账号<input name="username" autocomplete="username" required></label><label>管理员密码<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">登录后台</button><div id="loginStatus" class="status"></div></form><p class="hint">首次使用请先在项目根目录的 .env 文件中设置管理员账号、密码和密钥。</p></section>
 <section id="appPanel" class="hidden">
@@ -31,5 +34,5 @@
 </section>
 </main>
 <div id="categoryModal" class="modal hidden"><div class="modal-card"><button class="modal-x" data-close-category>×</button><h2>新增产品分类</h2><form id="categoryForm"><label>分类 URL 标识<input name="slug" required placeholder="例如: municipal-service"></label><div class="form-grid two"><label>English<input name="name.en" required></label><label>中文<input name="name.zh" required></label><label>한국어<input name="name.ko"></label><label>日本語<input name="name.ja"></label><label>上级分类<select name="parentSlug" id="categoryParent"><option value="">一级分类（无上级）</option></select></label><label>分类状态<select name="status"><option value="active">正常展示</option><option value="archived">停用分类</option></select></label></div><button class="primary" type="submit">保存分类</button><div id="categoryStatus" class="status"></div></form></div></div>
-<script src="/admin/admin.js" defer></script>
+<script src="admin/admin.js" defer></script>
 </body></html>

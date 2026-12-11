@@ -18,7 +18,7 @@
     const name=loc(product.name), desc=loc(product.description), uses=loc(product.uses);
     $('#crumbName').textContent=name; $('#categoryName').textContent=category?loc(category.name):''; $('#productName').textContent=name;
     $('#productDescription').textContent=desc; $('#productDescriptionLong').textContent=desc; $('#productUses').textContent=uses; $('#inquiryVehicle').value=`${product.name.en} (${product.slug})`;
-    const img=(v)=>v?(v.startsWith('http')?v:v.startsWith('/')?v:`/assets/${v}`):'/assets/clw-logo.png';
+    const img=(v)=>v?(v.startsWith('http')?v:v.startsWith('/')?v.slice(1):`assets/${v}`):'assets/clw-logo.png';
     $('#mainProductImage').src=img(product.image); $('#mainProductImage').alt=name;
     $('#specifications').innerHTML=(product.specs||[]).length?`<table class="spec-table">${product.specs.map(s=>`<tr><th>${esc(loc(s.label))}</th><td>${esc(s.value)}</td></tr>`).join('')}</table>`:`<p class="spec-note">${lang==='zh'?'该车型的详细技术参数请联系销售人员获取。':'Please contact our sales team for detailed specifications for this model.'}</p>`;
     $('#gallery').innerHTML=(product.gallery||[]).map(v=>`<img src="${esc(img(v))}" alt="${esc(name)} detail" loading="lazy">`).join('');
@@ -28,13 +28,15 @@
     const meta=$('meta[name="description"]'); if(meta)meta.content=product.seoDescription||desc;
   }
   async function load(){
-    try{const [pr,cr]=await Promise.all([fetch(`/api/products/${encodeURIComponent(slug)}`),fetch('/api/categories')]);if(!pr.ok)throw new Error('Product not found');product=await pr.json();const cats=await cr.json();category=cats.find(c=>c.slug===product.category)||null;render();}
-    catch(e){$('#detailMain').innerHTML='<div class="container" style="padding:70px 0"><h1>Product not found</h1><p>This product may have been unpublished. Please return to the product catalogue.</p><a class="btn" href="/">Back to Home</a></div>';}
+    try{const [pr,cr]=await Promise.all([fetch(`api/products/${encodeURIComponent(slug)}/`),fetch('api/categories/')]);if(!pr.ok)throw new Error('Product not found');product=await pr.json();const cats=await cr.json();category=cats.find(c=>c.slug===product.category)||null;render();}
+    catch(e){$('#detailMain').innerHTML='<div class="container" style="padding:70px 0"><h1>Product not found</h1><p>This product may have been unpublished. Please return to the product catalogue.</p><a class="btn" href="./">Back to Home</a></div>';}
   }
+  function inquiryMailto(payload){const subject='Website inquiry - '+(payload.vehicle||'General');const body=Object.entries(payload).filter(([k,v])=>v&&k!=='consent').map(([k,v])=>`${k}: ${v}`).join('\n');return `mailto:315041480@qq.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;}
+  function showInquiryFallback(form,status,payload){status.textContent='';const a=document.createElement('a');a.href=inquiryMailto(payload);a.textContent=lang==='zh'?'请改由邮箱发送询价 →':'Email us directly →';a.target='_blank';a.rel='noopener';status.appendChild(a);status.classList.add('ok');form.reset();}
   async function submit(ev){ev.preventDefault();const form=ev.currentTarget,button=form.querySelector('button[type="submit"]'),status=$('#inquiryStatus');button.disabled=true;button.textContent=t('sending');status.textContent='';status.className='form-status';
     const fd=new FormData(form),payload=Object.fromEntries(fd.entries());payload.consent=fd.get('consent')==='on';
-    try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'submit');status.textContent=d.emailSent?t('success'):t('saved');status.classList.add('ok');form.reset();$('#inquiryVehicle').value=`${product.name.en} (${product.slug})`;}
-    catch(e){status.textContent=t('error');status.classList.add('err');}finally{button.disabled=false;button.textContent=t('send');}
+    try{const r=await fetch('api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'submit');status.textContent=d.emailSent?t('success'):t('saved');status.classList.add('ok');form.reset();$('#inquiryVehicle').value=`${product.name.en} (${product.slug})`;}
+    catch(e){if(location.hostname.endsWith('github.io')){showInquiryFallback(form,status,payload);}else{status.textContent=t('error');status.classList.add('err');}}finally{button.disabled=false;button.textContent=t('send');}
   }
   window.CLW_DETAIL_SET_LANGUAGE=(next)=>{if(dict[next]){lang=next;render();}};
   document.addEventListener('DOMContentLoaded',()=>{const select=$('#languageSelect');if(select){select.value=lang;select.addEventListener('change',()=>{lang=select.value;localStorage.setItem('clw_language',lang);localStorage.setItem('clw_language_manual','1');translate();});}$('#productInquiryForm').addEventListener('submit',submit);$('#scrollInquiry').addEventListener('click',()=>$('#productInquiry').scrollIntoView({behavior:'smooth'}));$('#year').textContent=new Date().getFullYear();translate();load();});

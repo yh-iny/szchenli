@@ -25,7 +25,7 @@
   async function login(ev) {
     ev.preventDefault(); const fd = new FormData(ev.currentTarget);
     try {
-      const result = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: fd.get('username'), password: fd.get('password') }) });
+      const result = await api('api/admin/login', { method: 'POST', body: JSON.stringify({ username: fd.get('username'), password: fd.get('password') }) });
       state.token = result.token; sessionStorage.setItem('clw_admin_token', state.token); status($('#loginStatus'), '登录成功', 'ok'); await boot();
     } catch (e) { status($('#loginStatus'), e.message, 'err'); }
   }
@@ -87,20 +87,20 @@
   async function saveProduct(ev) {
     ev.preventDefault(); const data = readProduct(); const oldSlug = state.editingSlug;
     try {
-      const url = oldSlug ? `/api/admin/products/${encodeURIComponent(oldSlug)}` : '/api/admin/products';
+      const url = oldSlug ? `api/admin/products/${encodeURIComponent(oldSlug)}` : 'api/admin/products';
       const result = await api(url, { method: oldSlug ? 'PUT' : 'POST', body: JSON.stringify(data) });
       state.editingSlug = result.slug; await reloadData(); selectProduct(result.slug); status($('#saveStatus'), '已保存。网站前台将在短暂缓存更新后显示新资料。', 'ok');
     } catch (e) { status($('#saveStatus'), e.message, 'err'); }
   }
   async function archiveProduct() {
     if (!state.editingSlug || !confirm('确定将这款产品下架归档吗？归档后前台不再展示，资料仍会保留。')) return;
-    try { await api(`/api/admin/products/${encodeURIComponent(state.editingSlug)}`, { method: 'DELETE' }); state.editingSlug = null; await reloadData(); show(form, false); show($('#emptyEditor'), true); $('#editorTitle').textContent = '选择产品或新增产品'; }
+    try { await api(`api/admin/products/${encodeURIComponent(state.editingSlug)}`, { method: 'DELETE' }); state.editingSlug = null; await reloadData(); show(form, false); show($('#emptyEditor'), true); $('#editorTitle').textContent = '选择产品或新增产品'; }
     catch(e) { status($('#saveStatus'), e.message, 'err'); }
   }
   async function uploadImage(file) {
     if (!file) return; if (file.size > 5 * 1024 * 1024) { status($('#saveStatus'), '图片不能超过5MB。', 'err'); return; }
     const data = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
-    const result = await api('/api/admin/upload', { method: 'POST', body: JSON.stringify({ mime: file.type, data }) });
+    const result = await api('api/admin/upload', { method: 'POST', body: JSON.stringify({ mime: file.type, data }) });
     setVal('image', result.path); $('#imagePreview').src = result.path; status($('#saveStatus'), '图片上传成功，请保存产品。', 'ok');
   }
   function openCategory(slug = null) {
@@ -117,23 +117,23 @@
     const name = Object.fromEntries(langs.map(l => [l, fd.get(`name.${l}`)]));
     const payload = { slug: fd.get('slug'), name, parentSlug: fd.get('parentSlug') || null, status: fd.get('status') || 'active', sortOrder: state.categories.length * 10 + 10 };
     try {
-      const url = state.editingCategory ? `/api/admin/categories/${encodeURIComponent(state.editingCategory)}` : '/api/admin/categories';
+      const url = state.editingCategory ? `api/admin/categories/${encodeURIComponent(state.editingCategory)}` : 'api/admin/categories';
       await api(url, { method: state.editingCategory ? 'PUT' : 'POST', body: JSON.stringify(payload) });
       $('#categoryModal').classList.add('hidden'); await reloadData(); renderCategories();
     } catch(e) { status($('#categoryStatus'), e.message, 'err'); }
   }
   async function exportDb() {
-    try { const data = await api('/api/admin/export'); const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`clw-products-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); }
+    try { const data = await api('api/admin/export'); const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`clw-products-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); }
     catch(e) { alert(e.message); }
   }
   async function importDb(file) {
     if (!file) return; if (!confirm('导入会替换当前产品库和分类。服务器会先保存备份，确定继续吗？')) return;
-    try { const data=JSON.parse(await file.text()); const result=await api('/api/admin/import',{method:'POST',body:JSON.stringify(data)}); await reloadData(); alert(`导入成功：${result.productCount} 款产品、${result.categoryCount} 个分类。`); }
+    try { const data=JSON.parse(await file.text()); const result=await api('api/admin/import',{method:'POST',body:JSON.stringify(data)}); await reloadData(); alert(`导入成功：${result.productCount} 款产品、${result.categoryCount} 个分类。`); }
     catch(e) { alert(`导入失败：${e.message}`); }
     finally { $('#importFile').value=''; }
   }
   async function reloadData() {
-    const [products, categories] = await Promise.all([api('/api/admin/products'), api('/api/admin/categories')]);
+    const [products, categories] = await Promise.all([api('api/admin/products'), api('api/admin/categories')]);
     // Admin category endpoint also includes active categories; merge with existing full product categories below.
     state.products = products; state.categories = categories;
     // Archived categories are not returned publicly. Include category definitions from current product values, and admin API can return full list.
@@ -141,8 +141,8 @@
   }
   async function boot() {
     try {
-      await api('/api/admin/products'); show($('#loginPanel'), false); show($('#appPanel'), true); show($('#logoutBtn'), true);
-      const [products, categories] = await Promise.all([api('/api/admin/products'), api('/api/admin/categories')]);
+      await api('api/admin/products'); show($('#loginPanel'), false); show($('#appPanel'), true); show($('#logoutBtn'), true);
+      const [products, categories] = await Promise.all([api('api/admin/products'), api('api/admin/categories')]);
       state.products = products; state.categories = categories; renderList(); renderCategories();
     } catch (e) { state.token=''; sessionStorage.removeItem('clw_admin_token'); requireLogin(); }
   }

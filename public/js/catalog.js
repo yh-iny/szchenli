@@ -26,12 +26,12 @@
     catSelect.innerHTML = `<option value="">${esc(labels[lang].all)}</option>` + ordered.map(c=>`<option value="${esc(c.slug)}">${c._child?'　└ ':''}${esc(localized(c.name))}</option>`).join('');
     catSelect.value = current;
   }
-  function imageUrl(p) { const v=p.image || '/assets/clw-logo.png'; return v.startsWith('http') ? v : (v.startsWith('/') ? v : `/assets/${v}`); }
+  function imageUrl(p) { const v=p.image || 'assets/clw-logo.png'; return v.startsWith('http') ? v : (v.startsWith('/') ? v.slice(1) : `assets/${v}`); }
   function productCard(p, feature=false) {
     const name=localized(p.name); const desc=localized(p.description);
     const specs=(p.specs||[]).slice(0,3).map(s=>`<div><span>${esc(localized(s.label))}</span><b>${esc(s.value)}</b></div>`).join('');
-    return feature ? `<article class="new-product-card"><img src="${esc(imageUrl(p))}" alt="${esc(name)}" loading="lazy"><div class="new-product-content"><span class="new-tag">${esc(labels[lang].new)}</span><h3>${esc(name)}</h3><p>${esc(desc)}</p>${specs?`<dl>${specs}</dl>`:''}<a class="btn blue" href="/product/${encodeURIComponent(p.slug)}">${esc(labels[lang].details)}</a><a class="text-button" href="/product/${encodeURIComponent(p.slug)}?inquiry=1">${esc(labels[lang].inquire)}</a></div></article>`
-      : `<article class="product-card"><a href="/product/${encodeURIComponent(p.slug)}"><img src="${esc(imageUrl(p))}" alt="${esc(name)} - CLW Group" loading="lazy"><div class="product-card-body"><h3>${esc(name)}</h3><p>${esc(desc)}</p><span class="text-link">${esc(labels[lang].details)}</span></div></a></article>`;
+    return feature ? `<article class="new-product-card"><img src="${esc(imageUrl(p))}" alt="${esc(name)}" loading="lazy"><div class="new-product-content"><span class="new-tag">${esc(labels[lang].new)}</span><h3>${esc(name)}</h3><p>${esc(desc)}</p>${specs?`<dl>${specs}</dl>`:''}<a class="btn blue" href="product/${encodeURIComponent(p.slug)}/">${esc(labels[lang].details)}</a><a class="text-button" href="product/${encodeURIComponent(p.slug)}?inquiry=1">${esc(labels[lang].inquire)}</a></div></article>`
+      : `<article class="product-card"><a href="product/${encodeURIComponent(p.slug)}/"><img src="${esc(imageUrl(p))}" alt="${esc(name)} - CLW Group" loading="lazy"><div class="product-card-body"><h3>${esc(name)}</h3><p>${esc(desc)}</p><span class="text-link">${esc(labels[lang].details)}</span></div></a></article>`;
   }
   function render() {
     if (root) {
@@ -48,7 +48,7 @@
   window.CLW_RENDER_CATALOG = (nextLang) => { if (langs.includes(nextLang)) lang=nextLang; renderCategories(); render(); };
   async function load() {
     try {
-      const [pr, cr] = await Promise.all([fetch('/api/products'),fetch('/api/categories')]);
+      const [pr, cr] = await Promise.all([fetch('api/products/'),fetch('api/categories/')]);
       if (!pr.ok || !cr.ok) throw new Error('Product catalogue unavailable');
       products=await pr.json(); categories=await cr.json();
       if (Array.isArray(window.CLW_PRODUCTS)) window.CLW_PRODUCTS.splice(0,window.CLW_PRODUCTS.length,...products);

@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/inquiries.jsonl
+data/*-backup-*.json
+data/backups/
+.DS_Store

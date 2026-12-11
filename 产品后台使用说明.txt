@@ -1,0 +1,18 @@
+CLW GROUP 产品资料管理后台
+
+本地访问：
+  网站首页：http://localhost:3000
+  产品后台：http://localhost:3000/admin
+
+使用步骤：
+1. 安装 Node.js 18 或更高版本。
+2. 双击“启动网站.bat”。首次运行会复制 .env.example 为 .env 并提示配置。
+3. 在 .env 中填写 ADMIN_USERNAME、ADMIN_PASSWORD、ADMIN_TOKEN_SECRET。
+4. 如需询价邮件通知，填写 QQ SMTP 授权码 SMTP_PASS；SMTP_HOST=smtp.qq.com，端口465，SSL开启。
+5. 重新启动网站，在 /admin 登录。
+
+产品资料保存在 data/products.json，分类保存在 data/categories.json。
+图片上传至 public/uploads。网站产品中心及车型详情页通过 API 自动读取已发布产品。
+每次更改产品库会在 data/backups 中保留滚动备份。仍建议定期备份 data 和 public/uploads 文件夹。
+
+管理员登录信息请自行保存，不要把 .env 文件交给客户或上传至公开仓库。

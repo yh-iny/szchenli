@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Add your sitemap URL after configuring BASE_URL in the deployment environment.

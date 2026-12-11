@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLW GROUP 产品资料管理后台</title>
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><img src="/assets/clw-logo.png" alt="CLW"><span>CLW GROUP <small>PRODUCT CMS</small></span></a><div class="top-actions"><a href="/" target="_blank">打开网站 ↗</a><button id="logoutBtn" class="quiet hidden">退出登录</button></div></header>
+<main class="shell">
+<section id="loginPanel" class="login-card"><div class="kicker">CLW GROUP · CONTENT MANAGEMENT</div><h1>产品资料管理后台</h1><p>登录后可维护产品分类、车型图片、四国语言介绍和技术参数。</p><form id="loginForm"><label>管理员账号<input name="username" autocomplete="username" required></label><label>管理员密码<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">登录后台</button><div id="loginStatus" class="status"></div></form><p class="hint">首次使用请先在项目根目录的 .env 文件中设置管理员账号、密码和密钥。</p></section>
+<section id="appPanel" class="hidden">
+<div class="welcome"><div><div class="kicker">CONTENT CONTROL CENTER</div><h1>产品资料管理</h1><p>这里保存的产品资料会自动显示在海外网站，无需手动修改网页。</p></div><div class="toolbar"><button id="exportBtn" class="outline">导出产品库备份</button><label class="outline file-label">导入产品库<input id="importFile" type="file" accept="application/json"></label><button id="newProductBtn" class="primary">＋ 新增产品</button></div></div>
+<div class="stats"><div><b id="productCount">0</b><span>产品总数</span></div><div><b id="publishedCount">0</b><span>已发布</span></div><div><b id="categoryCount">0</b><span>产品分类</span></div></div>
+<div class="workspace">
+<aside class="sidebar"><div class="side-head"><h2>产品目录</h2><input id="searchInput" placeholder="搜索产品名称 / 型号"></div><div id="productList" class="product-list"></div><div class="category-tools"><h3>产品分类</h3><div id="categoryList" class="category-list"></div><button id="newCategoryBtn" class="outline full">＋ 新增分类</button></div></aside>
+<section class="editor"><div class="editor-head"><div><div class="kicker">PRODUCT RECORD</div><h2 id="editorTitle">选择产品或新增产品</h2></div><div class="editor-buttons"><button id="archiveBtn" class="danger hidden">下架归档</button><button id="saveBtn" class="primary" disabled>保存产品</button></div></div>
+<form id="productForm" class="hidden">
+<div class="form-grid"><label>产品 URL 标识（英文 slug）<input name="slug" placeholder="例如: electric-fire-truck" pattern="[a-z0-9-]+" required></label><label>所属分类<select name="category" required></select></label><label>发布状态<select name="status"><option value="published">已发布</option><option value="draft">草稿</option><option value="archived">已归档</option></select></label><label>排序值<input name="sortOrder" type="number" value="100"></label></div>
+<div class="check-row"><label><input name="featured" type="checkbox"> 设为首页新品推荐</label></div>
+<h3>产品名称（四国语言）</h3><div class="form-grid four"><label>English<input name="name.en" required></label><label>中文<input name="name.zh" required></label><label>한국어<input name="name.ko"></label><label>日本語<input name="name.ja"></label></div>
+<h3>产品介绍（四国语言）</h3><div class="form-grid two"><label>English<textarea name="description.en" rows="3"></textarea></label><label>中文<textarea name="description.zh" rows="3"></textarea></label><label>한국어<textarea name="description.ko" rows="3"></textarea></label><label>日本語<textarea name="description.ja" rows="3"></textarea></label></div>
+<h3>用途说明（四国语言）</h3><div class="form-grid two"><label>English<textarea name="uses.en" rows="2"></textarea></label><label>中文<textarea name="uses.zh" rows="2"></textarea></label><label>한국어<textarea name="uses.ko" rows="2"></textarea></label><label>日本語<textarea name="uses.ja" rows="2"></textarea></label></div>
+<h3>产品图片</h3><div class="image-edit"><div><label>主图路径<input name="image" placeholder="/assets/product.jpg"></label><label class="upload-label">上传新主图（JPG / PNG / WebP，最大5MB）<input id="mainImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label>其他图片路径（每行一个）<textarea name="gallery" rows="3" placeholder="/uploads/detail-1.jpg"></textarea></label></div><div class="preview"><img id="imagePreview" alt="产品图片预览"><span>主图预览</span></div></div>
+<h3>技术参数</h3><p class="hint">每行一项，格式：中文参数名 | English label | 参数值。没有确认的参数请留空，不要猜测。</p><textarea name="specsText" rows="6" placeholder="型号 | Model | CLW-XXXX&#10;总质量 | Gross vehicle weight | 18,000 kg"></textarea>
+<h3>搜索引擎与来源</h3><div class="form-grid two"><label>SEO Title<input name="seoTitle"></label><label>产品来源网页<input name="sourceUrl" type="url" placeholder="https://..."></label><label class="wide">SEO Description<textarea name="seoDescription" rows="2" maxlength="320"></textarea></label></div>
+<div class="editor-footer"><span id="saveStatus" class="status"></span><button type="submit" class="primary">保存并更新网站</button></div>
+</form>
+<div id="emptyEditor" class="empty-state">从左侧选择一款产品，或点击“新增产品”。<br>更新并保存后，网站产品中心和详情页会自动读取最新资料。</div>
+</section></div>
+</section>
+</main>
+<div id="categoryModal" class="modal hidden"><div class="modal-card"><button class="modal-x" data-close-category>×</button><h2>新增产品分类</h2><form id="categoryForm"><label>分类 URL 标识<input name="slug" required placeholder="例如: municipal-service"></label><div class="form-grid two"><label>English<input name="name.en" required></label><label>中文<input name="name.zh" required></label><label>한국어<input name="name.ko"></label><label>日本語<input name="name.ja"></label><label>上级分类<select name="parentSlug" id="categoryParent"><option value="">一级分类（无上级）</option></select></label><label>分类状态<select name="status"><option value="active">正常展示</option><option value="archived">停用分类</option></select></label></div><button class="primary" type="submit">保存分类</button><div id="categoryStatus" class="status"></div></form></div></div>
+<script src="/admin/admin.js" defer></script>
+</body></html>

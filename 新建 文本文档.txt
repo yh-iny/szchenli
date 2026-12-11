@@ -1,0 +1,120 @@
+1. 安装 Node.js 18 或更高版本。
+2. 首次双击 启动网站.bat。
+3. 按提示配置 .env 文件中的管理员账号、密码和密钥，以及 QQ 邮箱授权码。
+4. 程序安装依赖并启动网站。
+
+海外网站首页
+
+http://localhost:3000
+
+产品数据库管理后台
+
+http://localhost:3000/admin
+
+后台主要操作：
+新增车辆
+
+上传产品图片
+
+修改产品分类
+
+修改车辆技术参数
+
+编辑四国语言内容
+
+发布或下架产品
+
+
+第一步：解压网站程序
+找到下载的文件：
+
+CLW_Group_Product_Database_Admin.zip
+
+右键选择「全部解压」，进入文件夹：
+
+CLW_Group_Overseas_Website_Pro
+
+确认里面有以下文件：
+CLW_Group_Overseas_Website_Pro
+
+ package.json
+
+ server.js
+
+ .env.example
+
+ 启动网站.bat
+
+ public
+
+ data
+
+
+
+第二步：安装 Node.js
+网站需要 Node.js 18 或更高版本。
+
+官网下载：Node.js 官方下载
+
+安装完成后，打开 Windows 命令提示符（CMD），输入：
+node -v
+npm -v
+
+
+能显示版本号，就说明安装成功。
+第三步：配置网站
+在项目根目录双击 启动网站.bat。
+
+根据项目说明，这个文件会帮助创建 .env 配置文件并打开它。
+
+把管理员及邮件配置填写好：
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=自己设置一个强密码
+ADMIN_TOKEN_SECRET=填写至少64字符的随机密钥
+
+SMTP_HOST=smtp.qq.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=315041480@qq.com
+SMTP_PASS=填写QQ邮箱SMTP授权码
+MAIL_FROM=315041480@qq.com
+INQUIRY_TO=315041480@qq.com
+
+
+注意：不要公开 .env 文件，特别是管理员密码和邮箱授权码。
+第四步：启动网站
+在 CLW_Group_Overseas_Website_Pro 文件夹空白处点击鼠标右键，选择「在终端中打开」。
+
+依次输入：
+
+第一次启动，先安装依赖：
+npm install
+
+
+等待安装完成后，再输入：
+npm start
+
+
+看到服务器启动成功的信息后，不要关闭这个终端窗口。
+第五步：打开网站
+CLW GROUP 海外网站首页
+
+localhost:3000
+复制首页地址
+
+产品数据库管理后台
+
+localhost:3000/admin
+复制后台地址
+
+后台使用你在 .env 中设置的管理员账号和密码登录。
+第六步：以后每天怎么启动？
+以后不需要重复安装。
+
+每次打开项目文件夹，在终端输入：
+npm start
+
+
+就可以启动。
+
+要关闭网站，在终端按 Ctrl + C。

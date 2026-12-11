@@ -87,3 +87,15 @@ INQUIRY_TO=315041480@qq.com
 ## 8. 关于第三方程力产品中心数据
 
 本项目目前以既有网站项目中已整理的 15 款车型资料作为初始数据。后台支持手动维护和 JSON 批量导入/导出；它不会未经授权自动抓取第三方网站全部产品。需要从源产品中心追加车型时，可根据获得授权的产品资料，在后台新增或通过 JSON 导入。
+
+## 9. GitHub Pages 静态兼容说明
+
+仓库根目录同时保留了一份可直接由 GitHub Pages 托管的静态站点：
+
+- 首页：`index.html`
+- 产品中心静态数据：`api/products/`、`api/categories/`、`api/products/<slug>/`
+- 产品详情页：`product/<slug>/`
+- 静态资源：`css/`、`js/`、`assets/`
+
+Node.js 运行时仍会优先使用 `server.js` 的动态 API，后台管理和在线询盘只在启动 Node 服务时可用。在 GitHub Pages 上，产品列表和产品详情可正常浏览；询盘表单会自动降级为邮件联系方式。静态数据是从 `data/products.json` 与 `data/categories.json` 生成的快照，后台修改产品后需要重新生成并提交快照。
+
